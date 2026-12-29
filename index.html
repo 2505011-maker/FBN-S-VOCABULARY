@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Book</title>
+
+<link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    
+</head>
+
+<body>
+
+<header>
+  <h1>VOCABULARY</h1>
+  <span>ENGLISH STUDY</span>
+
+</header>
+
+<main>
+
+ <main class="home-layout">
+
+     <div class="sky-decoration">
+  <span class="moon">☾</span>
+  <span class="star star-one">✦</span>
+  <span class="star star-two">✧</span>
+  <span class="star star-three">✦</span>
+  <span class="star star-four">✧</span>
+　<span class="star star-five">✧</span>
+<span class="star star-six">✦</span>
+<span class="star star-seven">✧</span>
+</div>
+     
+  <!-- 左側：メニュー -->
+  <section class="home-menu">
+
+    <h2>英語を享受せよ</h2>
+    <p>VOCABULARY</p>
+
+    <div class="card">
+      <p>YOUR VOCABULARY</p>
+      <div class="word-count" id="wordCount">0</div>
+      <p>WORDS REGISTERED</p>
+    </div>
+
+<button onclick="showBookSelect()">
+  START STUDYING
+</button>
+
+<div class="menu">
+  <button onclick="showWordManagement()">WORDS</button>
+</div>
+
+  </section>
+
+  <!-- 右側：キャラクター -->
+ <section class="home-character">
+
+  <img
+    id="characterImage"
+    src="images/arthur.png"
+    alt="Character"
+    class="character"
+  >
+
+  <div class="character-message">
+    <p id="characterMessage">読み込み中...</p>
+  </div>
+
+</section>
+
+</main>
+    <!-- 単語帳選択画面 -->
+<!-- 単語帳選択画面 -->
+<section id="bookSelect" class="selection-screen" style="display: none;">
+
+  <h2>CHOOSE YOUR BOOK</h2>
+  <p>STUDYING</p>
+
+  <div class="book-buttons">
+    <button onclick="selectBook('鉄壁')">鉄壁</button>
+    <button onclick="selectBook('Target1900')">Target1900</button>
+  </div>
+
+  <button class="back-button" onclick="backToHome()">BACK</button>
+
+</section>
+
+
+<!-- セクション選択画面 -->
+<section id="sectionSelect" class="selection-screen" style="display: none;">
+
+  <h2>TARGET 1900</h2>
+  <p>CHOOSE YOUR SECTION</p>
+
+  <div class="section-buttons" id="sectionButtons">
+  </div>
+
+  <!-- 単語データ読み込み -->
+  <label class="csv-button">
+    単語データを読み込む
+    <input
+      type="file"
+      id="csvFile"
+      accept=".csv"
+      onchange="loadCSV(event)"
+      hidden
+    >
+  </label>
+
+  <p id="csvStatus">単語データ未読み込み</p>
+
+  <button class="back-button" onclick="backToBooks()">
+    BACK
+  </button>
+
+</section>
+    <section id="modeSelect" class="selection-screen" style="display: none;">
+  <h2>STUDY MODE</h2>
+  <p>CHOOSE YOUR MODE</p>
+
+  <button onclick="startLearningMode('test')">
+    ✦ 英語入力テスト ✦
+  </button>
+
+  <button onclick="startLearningMode('study')">
+    答えを見る
+  </button>
+
+  <button class="back-button" onclick="backToSections()">
+    BACK
+  </button>
+</section>
+<!-- 単語学習画面 -->
+<section id="learningScreen" class="selection-screen" style="display: none;">
+
+  <h2 id="learningTitle">TARGET 1900</h2>
+  <p id="learningSection">SECTION 1</p>
+
+  <p id="questionCount"></p>
+
+  <div class="word-card">
+    <p id="questionWord">単語</p>
+    <p id="answerMeaning" style="display: none;">意味</p>
+    <p id="testResult"></p>
+  </div>
+
+  <div id="testArea" style="display: none;">
+    <input id="wordInput" type="text" placeholder="英単語を入力">
+    <button onclick="checkAnswer()">回答する</button>
+  </div>
+
+  <button id="answerButton" onclick="showAnswer()">
+    答えを見る
+  </button>
+
+  <button id="nextButton" onclick="nextWord()">
+    次の単語 →
+  </button>
+
+  <button class="back-button" onclick="backToSections()">
+    セクション一覧に戻る
+  </button>
+
+</section>
+
+    <!-- 単語管理画面 -->
+<section id="wordManagementScreen" class="selection-screen" style="display: none;">
+
+  <h2>WORD MANAGEMENT</h2>
+  <p>YOUR VOCABULARY</p>
+
+  <input
+    type="text"
+    id="wordSearch"
+    placeholder="単語を検索..."
+    oninput="renderWordList()"
+  >
+
+  <p id="managementWordCount"></p>
+
+  <div id="wordList"></div>
+
+  <button class="back-button" onclick="location.reload()">
+    ホームに戻る
+  </button>
+
+</section>
+</main>
+
+<footer>
+  A LITTLE PROGRESS EVERY DAY.
+</footer>
+
+
+<script>
+const characters = [
+  {
+    name: "Arthur",
+    image: "images/Arthur.png",
+    messages: [
+      "頑張る奴は…<br>嫌いじゃないぞ",
+      "Persistence pays off<br>まぁ頑張れ",
+      "ほら、さっさと<br>始めようぜ",
+      "勝てば官軍　やれば勝てるぜ",
+      "…ちゃんと復習も<br>するんだぞ？",
+      "無理はするなよ<br>べ、別にお前のこと<br>心配してるんじゃ<br>ないんだからな！",
+    　"英語は紳士の嗜みだぞ？",
+    ]
+  },
+  {
+    name: "Gilbert",
+    image: "images/Gilbert.png",
+    messages: [
+      "ケセセ！今日も俺様<br>が付き合ってやるぜ！",
+      "お前ならこれくらい<br>楽勝だろ？",
+      "よーし!<br>今日も張り切ってくぜ！",
+      "サボるんじゃねーぞ！",
+      "俺様が見ててやるから<br>安心しろ！",
+      "おっ、今日も勉強か！<br>偉いじゃねーか！",
+　　　"頑張るやつは超小鳥クールだぜ！",
+    　"頑張ったら俺様栄誉賞授与してやるぜ！",
+    ]
+  }
+];
+
+// キャラクターをランダムに選択
+const character =
+  characters[Math.floor(Math.random() * characters.length)];
+
+// そのキャラクターの台詞をランダムに選択
+const message =
+  character.messages[
+    Math.floor(Math.random() * character.messages.length)
+  ];
+
+// 画像と台詞を表示
+const image = document.getElementById("characterImage");
+const text = document.getElementById("characterMessage");
+
+image.src = character.image;
+image.alt = character.name;
+text.innerHTML = "" + message + "";
+</script>
+
+<div class="bgm-player">
+  <audio id="bgm" src="night.m4a" loop></audio>
+
+  <button id="bgmButton" type="button">
+    ♫ BGM OFF
+  </button>
+
+  <input
+    id="bgmVolume"
+    type="range"
+    min="0"
+    max="1"
+    step="0.01"
+    value="0.3"
+  >
+</div>
+
+<script>
+  const bgm = document.getElementById("bgm");
+  const bgmButton = document.getElementById("bgmButton");
+  const bgmVolume = document.getElementById("bgmVolume");
+
+  bgm.volume = 0.3;
+
+  bgmButton.addEventListener("click", async () => {
+    if (bgm.paused) {
+      try {
+        await bgm.play();
+        bgmButton.textContent = "♫ BGM ON";
+      } catch (error) {
+        bgmButton.textContent = "再生できません";
+      }
+    } else {
+      bgm.pause();
+      bgmButton.textContent = "♫ BGM OFF";
+    }
+  });
+
+  bgmVolume.addEventListener("input", () => {
+    bgm.volume = Number(bgmVolume.value);
+  });
+function showBookSelect() {
+  document.querySelector(".home-layout").style.display = "none";
+  document.getElementById("bookSelect").style.display = "flex";
+  document.getElementById("sectionSelect").style.display = "none";
+}
+
+function backToHome() {
+  document.querySelector(".home-layout").style.display = "flex";
+  document.getElementById("bookSelect").style.display = "none";
+  document.getElementById("sectionSelect").style.display = "none";
+  document.getElementById("modeSelect").style.display = "none";
+  document.getElementById("learningScreen").style.display = "none";
+}
+    function showWordManagement() {
+  document.querySelector(".home-layout").style.display = "none";
+
+  document.getElementById("bookSelect").style.display = "none";
+  document.getElementById("sectionSelect").style.display = "none";
+  document.getElementById("modeSelect").style.display = "none";
+  document.getElementById("learningScreen").style.display = "none";
+
+  document.getElementById("wordManagementScreen").style.display = "flex";
+
+  renderWordList();
+}
+
+function renderWordList() {
+  const list = document.getElementById("wordList");
+  const search = document.getElementById("wordSearch").value.trim().toLowerCase();
+
+  list.innerHTML = "";
+
+  document.getElementById("managementWordCount").textContent =
+    vocabulary.length + "語 登録済み";
+
+  if (!search) {
+    list.innerHTML = "<p>修正したい単語を検索してください。</p>";
+    return;
+  }
+
+  const filteredWords = vocabulary.filter(word =>
+    word.word.toLowerCase().includes(search) ||
+    word.meaning.toLowerCase().includes(search)
+  );
+
+  if (filteredWords.length === 0) {
+    list.innerHTML = "<p>該当する単語はありません。</p>";
+    return;
+  }
+
+  filteredWords.forEach(word => {
+    const index = vocabulary.indexOf(word);
+
+    const item = document.createElement("div");
+    item.className = "word-item";
+
+    item.innerHTML = `
+      <strong>${word.word}</strong>
+      <p>${word.meaning}</p>
+      <small>${word.book} / Section ${word.section}</small>
+      <button onclick="editWord(${index})">EDIT</button>
+      <button onclick="deleteWord(${index})">DELETE</button>
+    `;
+
+    list.appendChild(item);
+  });
+}
+
+function editWord(index) {
+  const word = vocabulary[index];
+
+  const newWord = prompt("新しい英単語を入力するんだぜ！", word.word);
+  if (newWord === null || newWord.trim() === "") return;
+
+  const newMeaning = prompt("新しい意味を入力してくれ", word.meaning);
+  if (newMeaning === null || newMeaning.trim() === "") return;
+
+  word.word = newWord.trim();
+  word.meaning = newMeaning.trim();
+
+  localStorage.setItem("vocabulary", JSON.stringify(vocabulary));
+
+  updateWordCount();
+  renderWordList();
+}
+
+function deleteWord(index) {
+  const word = vocabulary[index];
+
+  const confirmed = confirm(
+    "「" + word.word + "」を削除するか？"
+  );
+
+  if (!confirmed) return;
+
+  vocabulary.splice(index, 1);
+
+  localStorage.setItem("vocabulary", JSON.stringify(vocabulary));
+
+  updateWordCount();
+  renderWordList();
+}
+    
+    
+function backToBooks() {
+  document.getElementById("bookSelect").style.display = "flex";
+  document.getElementById("sectionSelect").style.display = "none";
+}
+
+let vocabulary = [];
+    function updateWordCount() {
+  document.getElementById("wordCount").textContent = vocabulary.length;
+}
+// 保存済みの単語データを復元
+const savedVocabulary = localStorage.getItem("vocabulary");
+
+if (savedVocabulary) {
+  vocabulary = JSON.parse(savedVocabulary);
+}
+    updateWordCount();
+let currentWords = [];
+let currentIndex = 0;
+let currentSection = "1";
+
+// 単語帳選択
+function selectBook(book) {
+  if (book === "Target1900") {
+    document.getElementById("bookSelect").style.display = "none";
+    document.getElementById("sectionSelect").style.display = "flex";
+    createSections();
+  } else {
+    alert("鉄壁は準備中です！");
+  }
+}
+
+// セクション一覧作成
+function createSections() {
+  const container = document.getElementById("sectionButtons");
+  container.innerHTML = "";
+
+  const allButton = document.createElement("button");
+  allButton.textContent = "✦ 全範囲 ✦";
+  allButton.className = "all-sections-button";
+  allButton.onclick = () => startLearning("all");
+  container.appendChild(allButton);
+
+  for (let i = 1; i <= 19; i++) {
+    const button = document.createElement("button");
+    button.textContent = "Section " + i;
+    button.onclick = () => startLearning(String(i));
+    container.appendChild(button);
+  }
+}
+
+// CSV読み込み
+function loadCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+   const newWords = parseCSV(e.target.result);
+
+newWords.forEach(newWord => {
+  const exists = vocabulary.some(word =>
+    word.book === newWord.book &&
+    word.section === newWord.section &&
+    word.word === newWord.word
+  );
+
+  if (!exists) {
+    vocabulary.push(newWord);
+  }
+});
+
+      localStorage.setItem("vocabulary", JSON.stringify(vocabulary));
+
+      updateWordCount();
+
+    const status = document.getElementById("csvStatus");
+    status.textContent = vocabulary.length + "語を読み込みました！";
+  };
+
+  reader.readAsText(file, "UTF-8");
+}
+
+// CSVを読み取る
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  text = text.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (char === '"' && quoted && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (char === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(value => value.trim() !== "")) rows.push(row);
+
+  const dataRows = rows.slice(1);
+
+  return dataRows.map(row => ({
+    book: row[0]?.trim(),
+    section: row[1]?.trim(),
+    word: row[2]?.trim(),
+    meaning: row[3]?.trim()
+  })).filter(item => item.word && item.meaning);
+}
+
+
+let learningMode = "study";
+let correctCount = 0;
+let hasMistake = false;
+
+// セクション選択
+function startLearning(section) {
+  if (vocabulary.length === 0) {
+    alert("先に words.csv を読み込んでね！");
+    return;
+  }
+
+  currentSection = section;
+
+  currentWords = vocabulary.filter(item =>
+    item.book === "Target1900" &&
+    (section === "all" || item.section === section)
+  );
+
+  if (currentWords.length === 0) {
+    alert("この範囲には単語が登録されていないよ！");
+    return;
+  }
+
+  document.getElementById("sectionSelect").style.display = "none";
+  document.getElementById("modeSelect").style.display = "flex";
+}
+
+// 学習モード開始
+function startLearningMode(mode) {
+  learningMode = mode;
+
+  // 問題をランダムに並べ替え
+  currentWords.sort(() => Math.random() - 0.5);
+
+  currentIndex = 0;
+  correctCount = 0;
+
+  document.getElementById("modeSelect").style.display = "none";
+  document.getElementById("learningScreen").style.display = "flex";
+
+  document.getElementById("learningTitle").textContent = "TARGET 1900";
+  document.getElementById("learningSection").textContent =
+    currentSection === "all"
+      ? "ALL SECTIONS"
+      : "SECTION " + currentSection;
+
+  document.getElementById("testArea").style.display =
+    mode === "test" ? "block" : "none";
+
+  document.getElementById("answerButton").style.display =
+    mode === "study" ? "block" : "none";
+
+  document.getElementById("nextButton").style.display =
+    mode === "study" ? "block" : "none";
+
+  showWord();
+}
+
+// 単語表示
+function showWord() {
+  if (currentIndex >= currentWords.length) {
+    finishLearning();
+    return;
+  }
+
+    hasMistake = false;
+
+  const item = currentWords[currentIndex];
+
+  document.getElementById("questionCount").textContent =
+    (currentIndex + 1) + " / " + currentWords.length;
+
+  document.getElementById("testResult").textContent = "";
+
+  document.getElementById("answerMeaning").style.display = "none";
+  document.getElementById("answerButton").style.display =
+    learningMode === "study" ? "block" : "none";
+
+  document.getElementById("questionWord").textContent =
+    learningMode === "test" ? item.meaning : item.word;
+
+  document.getElementById("answerMeaning").textContent =
+    learningMode === "test" ? item.word : item.meaning;
+
+  if (learningMode === "test") {
+    const input = document.getElementById("wordInput");
+    input.value = "";
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+// 答えを見る
+function showAnswer() {
+  document.getElementById("answerMeaning").style.display = "block";
+}
+
+
+// 英語入力の判定
+function checkAnswer() {
+  const input = document.getElementById("wordInput");
+  const userAnswer = input.value.trim().toLowerCase();
+  const correctAnswer = currentWords[currentIndex].word.trim().toLowerCase();
+
+  if (!userAnswer) return;
+
+  if (userAnswer === correctAnswer) {
+    if (!hasMistake) {
+      correctCount++;
+      document.getElementById("testResult").textContent = "正解！";
+    } else {
+      document.getElementById("testResult").textContent =
+        "正しい綴りに訂正完了！";
+    }
+
+    input.disabled = true;
+
+    setTimeout(() => {
+      currentIndex++;
+      showWord();
+    }, 800);
+
+  } else {
+    hasMistake = true;
+
+    document.getElementById("testResult").textContent =
+      "不正解！ もう一度入力してみよう";
+  }
+}
+
+// Enterキーでも回答
+document.getElementById("wordInput").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkAnswer();
+  }
+});
+
+// 次の単語（答えを見るモード）
+function nextWord() {
+  currentIndex++;
+  showWord();
+}
+
+// 終了画面
+function finishLearning() {
+  document.getElementById("questionCount").textContent = "COMPLETE!";
+
+  document.getElementById("questionWord").textContent =
+    learningMode === "test"
+      ? "お疲れさま！"
+      : "全問終了！";
+
+  document.getElementById("answerMeaning").style.display = "none";
+  document.getElementById("testResult").textContent =
+    learningMode === "test"
+      ? currentWords.length + "問中 " + correctCount + "問正解！"
+      : currentWords.length + "語を学習しました！";
+
+  document.getElementById("testArea").style.display = "none";
+  document.getElementById("answerButton").style.display = "none";
+  document.getElementById("nextButton").style.display = "none";
+}
+
+// セクション一覧に戻る
+function backToSections() {
+  document.getElementById("learningScreen").style.display = "none";
+  document.getElementById("modeSelect").style.display = "none";
+  document.getElementById("sectionSelect").style.display = "flex";
+}
+
+
+</script>
+
+
+</body>
+</html>
