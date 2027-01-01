@@ -35,6 +35,7 @@
 <span class="star star-six">✦</span>
 <span class="star star-seven">✧</span>
 </div>
+     <div class="shooting-star"></div>
      
   <!-- 左側：メニュー -->
   <section class="home-menu">
@@ -63,7 +64,7 @@
 
   <img
     id="characterImage"
-    src="images/arthur.png"
+    src="images/Arthur.png"
     alt="Character"
     class="character"
   >
@@ -100,6 +101,10 @@
 
   <div class="section-buttons" id="sectionButtons">
   </div>
+
+    <button onclick="startWrongTest()" class="all-sections-button">
+  ✦ 間違い単語テスト ✦
+</button>
 
   <!-- 単語データ読み込み -->
   <label class="csv-button">
@@ -151,9 +156,11 @@
   </div>
 
   <div id="testArea" style="display: none;">
-    <input id="wordInput" type="text" placeholder="英単語を入力">
-    <button onclick="checkAnswer()">回答する</button>
-  </div>
+  <input id="wordInput" type="text" placeholder="英単語を入力">
+  <button onclick="checkAnswer()">回答する</button>
+  <button id="hintButton" onclick="showHint()">ヒントを見る</button>
+  <p id="hintText"></p>
+</div>
 
   <button id="answerButton" onclick="showAnswer()">
     答えを見る
@@ -325,7 +332,7 @@ function renderWordList() {
     vocabulary.length + "語 登録済み";
 
   if (!search) {
-    list.innerHTML = "<p>修正したい単語を検索してください。</p>";
+    list.innerHTML = "<p>単語を検索してください</p>";
     return;
   }
 
@@ -335,7 +342,7 @@ function renderWordList() {
   );
 
   if (filteredWords.length === 0) {
-    list.innerHTML = "<p>該当する単語はありません。</p>";
+    list.innerHTML = "<p>該当する単語はないぞ</p>";
     return;
   }
 
@@ -345,16 +352,31 @@ function renderWordList() {
     const item = document.createElement("div");
     item.className = "word-item";
 
-    item.innerHTML = `
-      <strong>${word.word}</strong>
-      <p>${word.meaning}</p>
-      <small>${word.book} / Section ${word.section}</small>
-      <button onclick="editWord(${index})">EDIT</button>
-      <button onclick="deleteWord(${index})">DELETE</button>
-    `;
+   item.innerHTML = `
+  <strong>${word.word}</strong>
+  <p>${word.meaning}</p>
+  <small>${word.book} / Section ${word.section}</small>
+  <button onclick="editWord(${index})">EDIT</button>
+  <button onclick="deleteWord(${index})">DELETE</button>
+  <button onclick="toggleWrongWord(${index})">
+    ${isWrongWord(word) ? " 間違い登録を解除）" : " 間違いに登録"}
+  </button>
+`;
 
-    list.appendChild(item);
+list.appendChild(item);
   });
+}
+
+    function toggleWrongWord(index) {
+  const word = vocabulary[index];
+
+  if (isWrongWord(word)) {
+    removeWrongWord(word);
+  } else {
+    addWrongWord(word);
+  }
+
+  renderWordList();
 }
 
 function editWord(index) {
@@ -408,6 +430,35 @@ const savedVocabulary = localStorage.getItem("vocabulary");
 if (savedVocabulary) {
   vocabulary = JSON.parse(savedVocabulary);
 }
+
+      // 間違えた単語の一覧を保存
+let wrongWords = JSON.parse(
+  localStorage.getItem("wrongWords") || "[]"
+);
+
+// 単語を間違いリストに登録
+function addWrongWord(item) {
+  const key = item.book + "|" + item.section + "|" + item.word;
+
+  if (!wrongWords.includes(key)) {
+    wrongWords.push(key);
+    localStorage.setItem("wrongWords", JSON.stringify(wrongWords));
+  }
+}
+
+// 間違いリストから登録解除
+function removeWrongWord(item) {
+  const key = item.book + "|" + item.section + "|" + item.word;
+
+  wrongWords = wrongWords.filter(word => word !== key);
+  localStorage.setItem("wrongWords", JSON.stringify(wrongWords));
+}
+
+// 登録されているか確認
+function isWrongWord(item) {
+  const key = item.book + "|" + item.section + "|" + item.word;
+  return wrongWords.includes(key);
+}
     updateWordCount();
 let currentWords = [];
 let currentIndex = 0;
@@ -420,7 +471,7 @@ function selectBook(book) {
     document.getElementById("sectionSelect").style.display = "flex";
     createSections();
   } else {
-    alert("鉄壁は準備中です！");
+    alert("鉄壁は準備中だ");
   }
 }
 
@@ -470,7 +521,7 @@ newWords.forEach(newWord => {
       updateWordCount();
 
     const status = document.getElementById("csvStatus");
-    status.textContent = vocabulary.length + "語を読み込みました！";
+    status.textContent = vocabulary.length + "語を読み込んだぜ！";
   };
 
   reader.readAsText(file, "UTF-8");
@@ -524,11 +575,12 @@ function parseCSV(text) {
 let learningMode = "study";
 let correctCount = 0;
 let hasMistake = false;
+let hintCount = 0;
 
 // セクション選択
 function startLearning(section) {
   if (vocabulary.length === 0) {
-    alert("先に words.csv を読み込んでね！");
+    alert("先に words.csv を読み込むんだな");
     return;
   }
 
@@ -540,9 +592,31 @@ function startLearning(section) {
   );
 
   if (currentWords.length === 0) {
-    alert("この範囲には単語が登録されていないよ！");
+    alert("この範囲には単語が登録されていないようだ");
     return;
   }
+
+  document.getElementById("sectionSelect").style.display = "none";
+  document.getElementById("modeSelect").style.display = "flex";
+}
+
+
+    // 間違い単語テスト
+function startWrongTest() {
+  currentWords = vocabulary.filter(item =>
+    item.book === "Target1900" && isWrongWord(item)
+  );
+
+  if (currentWords.length === 0) {
+    alert("間違い登録された単語はまだないぜ！");
+    return;
+  }
+
+  currentSection = "wrong";
+
+  // ランダムに並べ替えて最大100問
+  currentWords.sort(() => Math.random() - 0.5);
+  currentWords = currentWords.slice(0, 100);
 
   document.getElementById("sectionSelect").style.display = "none";
   document.getElementById("modeSelect").style.display = "flex";
@@ -553,18 +627,26 @@ function startLearningMode(mode) {
   learningMode = mode;
 
   // 問題をランダムに並べ替え
-  currentWords.sort(() => Math.random() - 0.5);
+currentWords.sort(() => Math.random() - 0.5);
 
+// 全範囲の場合は最大100問にする
+if (currentSection === "all") {
+  currentWords = currentWords.slice(0, 100);
+}
+    
   currentIndex = 0;
   correctCount = 0;
 
   document.getElementById("modeSelect").style.display = "none";
   document.getElementById("learningScreen").style.display = "flex";
+　document.getElementById("learningTitle").textContent = "TARGET 1900";
 
-  document.getElementById("learningTitle").textContent = "TARGET 1900";
-  document.getElementById("learningSection").textContent =
-    currentSection === "all"
-      ? "ALL SECTIONS"
+    
+document.getElementById("learningSection").textContent =
+  currentSection === "all"
+    ? "ALL SECTIONS"
+    : currentSection === "wrong"
+      ? "WRONG WORDS"
       : "SECTION " + currentSection;
 
   document.getElementById("testArea").style.display =
@@ -587,6 +669,13 @@ function showWord() {
   }
 
     hasMistake = false;
+
+
+hintCount = 0;
+document.getElementById("hintText").textContent = "";
+document.getElementById("hintButton").disabled = false;
+document.getElementById("hintButton").textContent = "ヒントを見る";
+
 
   const item = currentWords[currentIndex];
 
@@ -611,6 +700,34 @@ function showWord() {
     input.disabled = false;
     input.focus();
   }
+}
+
+    // ヒントを1文字ずつ表示
+function showHint() {
+  const answer = currentWords[currentIndex].word;
+  const hintText = document.getElementById("hintText");
+  const hintButton = document.getElementById("hintButton");
+
+  if (hintCount < answer.length) {
+    hintCount++;
+  }
+
+  const hint = answer.split("").map((letter, index) => {
+    return index < hintCount ? letter : "_";
+  }).join(" ");
+
+  hintText.textContent = hint;
+
+ if (hintCount >= answer.length) {
+  hintButton.disabled = true;
+  hintButton.textContent = "答えがすべて公開されたぞ";
+
+  hasMistake = true;
+  addWrongWord(currentWords[currentIndex]);
+
+  document.getElementById("testResult").textContent =
+    "ヒント全部見ちまったから駄目だぜー";
+}
 }
 
 // 答えを見る
@@ -645,6 +762,7 @@ function checkAnswer() {
 
   } else {
     hasMistake = true;
+      addWrongWord(currentWords[currentIndex]);
 
     document.getElementById("testResult").textContent =
       "不正解！ もう一度入力してみよう";
