@@ -12,24 +12,46 @@
 
 body {
   margin: 0;
-  background-color: #325878;
+  background-color: #101B2D;
+
   background-image:
-    radial-gradient(circle at 85% 20%,
-      rgba(246, 247, 150, 0.18),
-      transparent 28%),
-    radial-gradient(circle at 15% 80%,
-      rgba(92, 151, 181, 0.25),
+    radial-gradient(ellipse at 20% 30%,
+      rgba(92, 151, 181, 0.22),
+      transparent 45%),
+
+    radial-gradient(ellipse at 80% 70%,
+      rgba(50, 88, 120, 0.35),
+      transparent 50%),
+
+    radial-gradient(ellipse at 55% 5%,
+      rgba(246, 247, 150, 0.07),
       transparent 35%),
-    radial-gradient(circle, #F6F796 1px, transparent 1.5px),
-    radial-gradient(circle, #5C97B5 1px, transparent 1.5px),
-    linear-gradient(120deg, #325878, #29465F);
-  background-size:
-    auto,
-    auto,
-    83px 97px,
-    127px 139px,
-    auto;
+
+    radial-gradient(1px 1px at 8% 12%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 18% 42%, #FFFFFF 98%, transparent),
+    radial-gradient(2px 2px at 27% 75%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 39% 18%, #FFFFFF 98%, transparent),
+    radial-gradient(1.5px 1.5px at 48% 55%, #5C97B5 98%, transparent),
+    radial-gradient(2px 2px at 62% 28%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 73% 82%, #FFFFFF 98%, transparent),
+    radial-gradient(1px 1px at 84% 15%, #F6F796 98%, transparent),
+    radial-gradient(2px 2px at 94% 60%, #FFFFFF 98%, transparent),
+
+    linear-gradient(145deg, #101B2D, #1B304A);
+    radial-gradient(1px 1px at 3% 48%, #FFFFFF 98%, transparent),
+radial-gradient(1px 1px at 14% 88%, #F6F796 98%, transparent),
+radial-gradient(1px 1px at 25% 8%, #FFFFFF 98%, transparent),
+radial-gradient(1.5px 1.5px at 34% 53%, #F6F796 98%, transparent),
+radial-gradient(1px 1px at 42% 76%, #FFFFFF 98%, transparent),
+radial-gradient(2px 2px at 57% 91%, #F6F796 98%, transparent),
+radial-gradient(1px 1px at 65% 6%, #FFFFFF 98%, transparent),
+radial-gradient(1px 1px at 76% 39%, #F6F796 98%, transparent),
+radial-gradient(1.5px 1.5px at 87% 94%, #FFFFFF 98%, transparent),
+radial-gradient(1px 1px at 98% 25%, #F6F796 98%, transparent),
+
+  background-size: 100% 100%;
   background-attachment: fixed;
+
   color: #F6F796;
   font-family: Arial, sans-serif;
 }
@@ -543,4 +565,94 @@ h1, h2, h3 {
   border-color: var(--dark);
   box-shadow: 0 0 0 4px rgba(92, 151, 181, 0.2);
   background: white;
+}
+
+
+/* 星空のきらめき */
+.sky-decoration::before,
+.sky-decoration::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-decoration::before {
+  background-image:
+    radial-gradient(1px 1px at 5% 20%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 12% 65%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 22% 35%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 31% 88%, #5C97B5 98%, transparent),
+    radial-gradient(1px 1px at 43% 12%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 52% 72%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 67% 45%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 78% 90%, #F6F796 98%, transparent),
+    radial-gradient(1px 1px at 91% 32%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 97% 78%, #5C97B5 98%, transparent);
+
+  opacity: 0.8;
+}
+
+.sky-decoration::after {
+  background-image:
+    radial-gradient(2px 2px at 15% 25%, #F6F796 98%, transparent),
+    radial-gradient(2px 2px at 45% 42%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 70% 18%, #F6F796 98%, transparent),
+    radial-gradient(2px 2px at 88% 68%, #fff 98%, transparent);
+
+  filter: drop-shadow(0 0 5px #F6F796);
+  opacity: 0.7;
+}
+
+
+/* 流れ星 */
+.shooting-star {
+  position: absolute;
+  top: 18%;
+  left: 5%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow:
+    0 0 5px 2px #FFFFFF,
+    0 0 12px 4px #F6F796;
+  opacity: 0;
+  animation: shooting 50s infinite;
+}
+
+
+@keyframes shooting {
+  0%, 9% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  12% {
+    opacity: 0;
+    transform: translate(450px, 220px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(450px, 220px);
+  }
+}
+  10% {
+    opacity: 1;
+  }
+
+  12% {
+    opacity: 0;
+    transform: translate(450px, 220px) rotate(-25deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(450px, 220px) rotate(-25deg);
+  }
 }
